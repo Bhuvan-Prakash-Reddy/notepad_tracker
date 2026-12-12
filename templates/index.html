@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notepad Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="toolbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>Notepad Tracker</h1>
+      </div>
+
+      <div class="file-badge" id="fileBadge" title="No file selected">
+        <span id="currentFileLabel">Untitled</span>
+      </div>
+
+      <nav class="toolbar-actions" aria-label="Editor actions">
+        <button type="button" id="btnNew" class="btn" title="New file (Ctrl+N)">New</button>
+        <button type="button" id="btnOpen" class="btn" title="Open file (Ctrl+O)">Open</button>
+        <button type="button" id="btnSave" class="btn btn-primary" title="Save &amp; commit now (Ctrl+S)">Save</button>
+        <button type="button" id="btnSaveAs" class="btn" title="Save to another location">Save As</button>
+        <button type="button" id="btnHistory" class="btn" aria-expanded="false" aria-controls="historyPanel">History</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <section class="editor-pane" aria-label="Text editor">
+        <textarea
+          id="editor"
+          spellcheck="false"
+          placeholder="Click New or Open to pick any file path on your machine, or start typing here and press Save / Ctrl+S to choose where to save it..."
+          aria-label="Document content"
+        ></textarea>
+      </section>
+
+      <aside class="history-panel hidden" id="historyPanel" aria-label="Git commit history">
+        <div class="history-header">
+          <h2>Git History</h2>
+          <div class="history-header-actions">
+            <button type="button" id="btnRefreshHistory" class="btn btn-small">Refresh</button>
+            <button type="button" id="btnCloseHistory" class="btn btn-small" aria-label="Close history">&times;</button>
+          </div>
+        </div>
+        <div class="history-repo" id="historyRepo"></div>
+        <ul class="history-list" id="historyList">
+          <li class="history-empty">Open or save a file to see its Git commits.</li>
+        </ul>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="status-pill" id="statusPill">Ready</span>
+        <span class="status-detail" id="statusDetail">Auto-commits when you stop typing</span>
+      </div>
+      <div class="status-right">
+        <label class="delay-control" for="debounceSelect">
+          Auto-commit delay:
+          <select id="debounceSelect">
+            <option value="800">0.8s</option>
+            <option value="1500" selected>1.5s</option>
+            <option value="3000">3s</option>
+            <option value="5000">5s</option>
+          </select>
+        </label>
+        <span class="counts" id="counts">1 line · 0 words · 0 chars</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- File / Directory Browser Modal -->
+  <div class="modal-backdrop hidden" id="browserModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Open File</h2>
+        <button type="button" id="btnModalClose" class="btn btn-small" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <div class="modal-roots" id="modalRoots"></div>
+
+      <div class="modal-path-row">
+        <button type="button" id="btnBrowseUp" class="btn btn-small" title="Parent directory">↑ Up</button>
+        <input type="text" id="browsePathInput" class="text-input" placeholder="Directory path (e.g. C:\Users\name\Documents)">
+        <button type="button" id="btnBrowseGo" class="btn btn-small">Go</button>
+        <button type="button" id="btnNewFolder" class="btn btn-small">+ Folder</button>
+      </div>
+
+      <div class="modal-list" id="browserList" role="listbox" aria-label="Directory contents"></div>
+
+      <div class="modal-error hidden" id="modalError"></div>
+
+      <div class="modal-footer">
+        <div class="filename-row">
+          <label for="targetPathInput" id="targetPathLabel">File path or name</label>
+          <input type="text" id="targetPathInput" class="text-input" placeholder="notes.txt or full path">
+        </div>
+        <div class="modal-buttons">
+          <button type="button" id="btnModalCancel" class="btn">Cancel</button>
+          <button type="button" id="btnModalConfirm" class="btn btn-primary">Open</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
